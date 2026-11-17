@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 테스트 산출물
+allure-results/
+allure-report/
+logs/
+screenshots/
+
+# IDE
+.idea/
+.vscode/
+
+# 로컬 작업용 파일 (저장소에 올리지 않음)
+promt.md
+.claude/
+.env
