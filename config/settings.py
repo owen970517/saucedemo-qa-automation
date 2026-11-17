@@ -30,10 +30,14 @@ class Settings:
     page_load_timeout: float  # 페이지 로딩을 기다리는 최대 시간(초)
     window_width: int
     window_height: int
+    valid_password: str       # 테스트 계정 공통 비밀번호
 
 
 def load_settings() -> Settings:
     return Settings(
+        # 이 비밀번호는 SauceDemo 로그인 화면에 공개된 데모용 값이라 기본값으로 둔다.
+        # 실제 서비스라면 기본값 없이 환경변수(CI에서는 secret)로만 주입해야 한다.
+        valid_password=os.getenv("SAUCE_PASSWORD", "secret_sauce"),
         base_url=os.getenv("BASE_URL", "https://www.saucedemo.com").rstrip("/"),
         platform=os.getenv("PLATFORM", "web").lower(),
         browser=os.getenv("BROWSER", "chrome").lower(),

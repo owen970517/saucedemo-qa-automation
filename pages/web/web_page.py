@@ -20,6 +20,11 @@ class WebPage(BasePage):
         self.driver.get(url)
         return self
 
+    def go_back(self) -> None:
+        """브라우저 뒤로가기."""
+        self.logger.info("go back")
+        self.driver.back()
+
     @property
     def current_url(self) -> str:
         return self.driver.current_url
