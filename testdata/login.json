@@ -1,0 +1,54 @@
+{
+  "_comment": "password가 \"<valid>\"이면 테스트가 설정(settings.valid_password)의 올바른 비밀번호로 바꿔 넣는다.",
+  "invalid_cases": [
+    {
+      "tc_id": "TC-LOGIN-002",
+      "title": "잠긴 계정",
+      "username": "locked_out_user",
+      "password": "<valid>",
+      "expected_error": "Epic sadface: Sorry, this user has been locked out."
+    },
+    {
+      "tc_id": "TC-LOGIN-003",
+      "title": "틀린 비밀번호",
+      "username": "standard_user",
+      "password": "wrong_password",
+      "expected_error": "Epic sadface: Username and password do not match any user in this service"
+    },
+    {
+      "tc_id": "TC-LOGIN-004",
+      "title": "미등록 아이디",
+      "username": "no_such_user",
+      "password": "<valid>",
+      "expected_error": "Epic sadface: Username and password do not match any user in this service"
+    },
+    {
+      "tc_id": "TC-LOGIN-005",
+      "title": "아이디 빈 값",
+      "username": "",
+      "password": "<valid>",
+      "expected_error": "Epic sadface: Username is required"
+    },
+    {
+      "tc_id": "TC-LOGIN-006",
+      "title": "비밀번호 빈 값",
+      "username": "standard_user",
+      "password": "",
+      "expected_error": "Epic sadface: Password is required"
+    },
+    {
+      "tc_id": "TC-LOGIN-007",
+      "title": "아이디·비밀번호 모두 빈 값",
+      "username": "",
+      "password": "",
+      "expected_error": "Epic sadface: Username is required"
+    },
+    {
+      "tc_id": "TC-LOGIN-008",
+      "title": "대소문자가 다른 아이디",
+      "username": "STANDARD_USER",
+      "password": "<valid>",
+      "expected_error": "Epic sadface: Username and password do not match any user in this service"
+    }
+  ]
+}
