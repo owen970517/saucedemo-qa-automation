@@ -1,5 +1,6 @@
 """상품 목록·정렬·상세 테스트. TC 문서: docs/test-cases/inventory.md"""
 import pytest
+from selenium.common.exceptions import UnexpectedAlertPresentException
 
 from pages.web.inventory_page import InventoryPage
 from pages.web.item_detail_page import ItemDetailPage
@@ -20,11 +21,11 @@ SORT_RULES = {
 }
 
 
-def _case(tc_id, *values, bug=None):
+def _case(tc_id, *values, bug=None, raises=AssertionError):
     """parametrize 케이스 하나 = TC 하나. bug를 주면 알려진 결함(xfail)으로 표시한다."""
     marks = [pytest.mark.tc(tc_id)]
     if bug:
-        marks.append(known_bug(bug))
+        marks.append(known_bug(bug, raises=raises))
     return pytest.param(*values, id=tc_id, marks=marks)
 
 
@@ -62,7 +63,9 @@ def test_inventory_default_sort_is_name_ascending(inventory_page):
         _case("TC-INV-012", "problem", InventoryPage.SORT_NAME_DESC,
               bug="BUG-001-problem-user-sort-not-applied.md"),
         _case("TC-INV-015", "error", InventoryPage.SORT_NAME_DESC,
-              bug="BUG-004-error-user-sort-alert.md"),
+              bug="BUG-004-error-user-sort-alert.md",
+              # 이 결함은 검증 실패가 아니라 오류 알림창으로 나타난다.
+              raises=UnexpectedAlertPresentException),
     ],
 )
 def test_inventory_sort_orders_products(login_as, user_key, option):
