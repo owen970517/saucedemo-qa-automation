@@ -1,0 +1,15 @@
+[
+  {
+    "name": "알려진 결함 (결함 리포트 있음)",
+    "matchedStatuses": ["skipped"],
+    "messageRegex": ".*알려진 결함.*"
+  },
+  {
+    "name": "검증 실패 (새 결함 후보)",
+    "matchedStatuses": ["failed"]
+  },
+  {
+    "name": "테스트 오류 (환경·자동화 코드 문제)",
+    "matchedStatuses": ["broken"]
+  }
+]
