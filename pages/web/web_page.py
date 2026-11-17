@@ -9,12 +9,14 @@ from selenium.webdriver.support import expected_conditions as EC
 from config.settings import settings
 from pages.base_page import BasePage
 from pages.web.components.header import Header
+from utils.reporting import step
 
 
 class WebPage(BasePage):
     # 각 페이지가 자신의 경로로 덮어쓴다. 예: "/inventory.html"
     PATH = ""
 
+    @step("화면 열기 (URL 직접 이동)")
     def open(self):
         """이 페이지의 URL로 직접 이동하고 자기 자신을 반환한다."""
         url = settings.base_url + self.PATH
@@ -43,11 +45,13 @@ class WebPage(BasePage):
             return self.PATH in self.current_url
         return self.current_url.rstrip("/") == settings.base_url
 
+    @step("브라우저 뒤로가기")
     def go_back(self) -> None:
         """브라우저 뒤로가기."""
         self.logger.info("go back")
         self.driver.back()
 
+    @step("새로고침")
     def refresh(self) -> None:
         """브라우저 새로고침."""
         self.logger.info("refresh")

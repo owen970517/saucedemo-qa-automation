@@ -2,6 +2,7 @@
 from selenium.webdriver.common.by import By
 
 from pages.web.web_page import AppPage
+from utils.reporting import step
 
 
 class CheckoutCompletePage(AppPage):
@@ -12,6 +13,7 @@ class CheckoutCompletePage(AppPage):
 
     # ---------- 동작 ----------
 
+    @step("Back Home 클릭")
     def back_home(self):
         """Back Home을 눌러 상품 목록으로 돌아간다."""
         from pages.web.inventory_page import InventoryPage

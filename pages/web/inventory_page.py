@@ -5,6 +5,7 @@ from selenium.webdriver.support.ui import Select
 from pages.web.item_detail_page import ItemDetailPage
 from pages.web.product import Product
 from pages.web.web_page import AppPage
+from utils.reporting import step
 
 
 class InventoryPage(AppPage):
@@ -44,25 +45,30 @@ class InventoryPage(AppPage):
 
     # ---------- 동작 ----------
 
+    @step("정렬 선택: {option}")
     def sort_by(self, option: str) -> None:
         """정렬 옵션을 선택한다. option은 SORT_* 상수."""
         self.logger.info("sort by: %s", option)
         Select(self.find(self.SORT_SELECT)).select_by_value(option)
 
+    @step("상품 이름 클릭: {name}")
     def open_item_by_name(self, name: str) -> ItemDetailPage:
         """상품 이름을 클릭해 상세 화면으로 이동한다."""
         self.click((By.XPATH, self.ITEM_NAME_BY_TEXT.format(name=name)))
         return ItemDetailPage(self.driver).arrived()
 
+    @step("상품 이미지 클릭: {name}")
     def open_item_by_image(self, name: str) -> ItemDetailPage:
         """상품 이미지를 클릭해 상세 화면으로 이동한다."""
         self.click((By.XPATH, self.ITEM_IMAGE_BY_NAME.format(name=name)))
         return ItemDetailPage(self.driver).arrived()
 
+    @step("상품 담기: {name}")
     def add_to_cart(self, name: str) -> None:
         """상품의 "Add to cart" 버튼을 누른다."""
         self.click(self._item_button(name, self.ADD_ACTION))
 
+    @step("상품 빼기: {name}")
     def remove_from_cart(self, name: str) -> None:
         """상품의 "Remove" 버튼을 누른다."""
         self.click(self._item_button(name, self.REMOVE_ACTION))

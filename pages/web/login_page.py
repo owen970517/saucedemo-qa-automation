@@ -4,6 +4,7 @@ from selenium.webdriver.common.keys import Keys
 
 from pages.web.inventory_page import InventoryPage
 from pages.web.web_page import WebPage
+from utils.reporting import step
 
 
 class LoginPage(WebPage):
@@ -28,6 +29,7 @@ class LoginPage(WebPage):
         self._submit(username, password)
         return self
 
+    @step("Enter 키로 로그인 시도: 아이디 '{username}'")
     def login_with_enter_key(self, username: str, password: str) -> InventoryPage:
         """Login 버튼 대신 비밀번호 입력란에서 Enter를 눌러 제출한다."""
         self.type(self.USERNAME_INPUT, username)
@@ -35,9 +37,11 @@ class LoginPage(WebPage):
         self.find(self.PASSWORD_INPUT).send_keys(Keys.ENTER)
         return InventoryPage(self.driver).arrived()
 
+    @step("오류 메시지 닫기")
     def close_error(self) -> None:
         self.click(self.ERROR_CLOSE_BUTTON)
 
+    @step("로그인 시도: 아이디 '{username}'")
     def _submit(self, username: str, password: str) -> None:
         self.type(self.USERNAME_INPUT, username)
         self.type(self.PASSWORD_INPUT, password)

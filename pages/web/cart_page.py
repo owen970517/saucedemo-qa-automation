@@ -4,6 +4,7 @@ from selenium.webdriver.common.by import By
 from pages.web.components.cart_list import CartList
 from pages.web.product import Product
 from pages.web.web_page import AppPage
+from utils.reporting import step
 
 
 class CartPage(AppPage):
@@ -25,15 +26,18 @@ class CartPage(AppPage):
 
     # ---------- 동작 ----------
 
+    @step("장바구니에서 상품 빼기: {name}")
     def remove_item(self, name: str) -> None:
         self.click((By.XPATH, self.REMOVE_BUTTON_BY_NAME.format(name=name)))
 
+    @step("Continue Shopping 클릭")
     def continue_shopping(self):
         from pages.web.inventory_page import InventoryPage
 
         self.click(self.CONTINUE_SHOPPING_BUTTON)
         return InventoryPage(self.driver).arrived()
 
+    @step("Checkout 클릭")
     def checkout(self):
         """Checkout을 눌러 배송 정보 입력 화면으로 이동한다."""
         from pages.web.checkout_info_page import CheckoutInfoPage

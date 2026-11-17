@@ -7,6 +7,7 @@ from pages.web.checkout_complete_page import CheckoutCompletePage
 from pages.web.components.cart_list import CartList
 from pages.web.product import Product, parse_price
 from pages.web.web_page import AppPage
+from utils.reporting import step
 
 
 class CheckoutOverviewPage(AppPage):
@@ -24,11 +25,13 @@ class CheckoutOverviewPage(AppPage):
 
     # ---------- 동작 ----------
 
+    @step("Finish 클릭 (주문 확정)")
     def finish(self) -> CheckoutCompletePage:
         """Finish를 눌러 주문을 확정한다."""
         self.click(self.FINISH_BUTTON)
         return CheckoutCompletePage(self.driver).arrived()
 
+    @step("주문 확인 단계에서 Cancel 클릭")
     def cancel(self):
         """Cancel을 눌러 상품 목록으로 돌아간다."""
         from pages.web.inventory_page import InventoryPage

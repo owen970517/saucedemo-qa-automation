@@ -6,6 +6,7 @@
 from selenium.webdriver.common.by import By
 
 from pages.base_page import BasePage
+from utils.reporting import step
 
 
 class Header(BasePage):
@@ -18,6 +19,7 @@ class Header(BasePage):
 
     # ---------- 동작 ----------
 
+    @step("로그아웃")
     def logout(self):
         """메뉴를 열고 Logout을 눌러 로그인 화면으로 이동한다."""
         # LoginPage → InventoryPage → Header → LoginPage 순환 import를 피하려고 여기서 import한다.
@@ -28,6 +30,7 @@ class Header(BasePage):
         self.click(self.LOGOUT_LINK)
         return LoginPage(self.driver).arrived()
 
+    @step("앱 상태 초기화 (Reset App State)")
     def reset_app_state(self) -> None:
         """메뉴의 "Reset App State"를 누르고 메뉴를 닫는다."""
         self.click(self.MENU_BUTTON)
@@ -36,6 +39,7 @@ class Header(BasePage):
         # 메뉴가 완전히 닫힐 때까지 기다린다. 닫히는 중에는 메뉴가 화면을 가려 다음 클릭을 가로챈다.
         self.is_gone(self.MENU_CLOSE_BUTTON)
 
+    @step("장바구니 화면 열기")
     def open_cart(self):
         """장바구니 아이콘을 눌러 장바구니 화면으로 이동한다."""
         from pages.web.cart_page import CartPage

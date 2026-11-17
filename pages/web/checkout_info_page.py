@@ -3,6 +3,7 @@ from selenium.webdriver.common.by import By
 
 from pages.web.checkout_overview_page import CheckoutOverviewPage
 from pages.web.web_page import AppPage
+from utils.reporting import step
 
 
 class CheckoutInfoPage(AppPage):
@@ -27,6 +28,7 @@ class CheckoutInfoPage(AppPage):
         self._submit(first_name, last_name, postal_code)
         return self
 
+    @step("정보 입력 단계에서 Cancel 클릭")
     def cancel(self):
         """Cancel을 눌러 장바구니 화면으로 돌아간다."""
         from pages.web.cart_page import CartPage
@@ -34,6 +36,7 @@ class CheckoutInfoPage(AppPage):
         self.click(self.CANCEL_BUTTON)
         return CartPage(self.driver).arrived()
 
+    @step("배송 정보 입력 후 Continue: '{first_name}' / '{last_name}' / '{postal_code}'")
     def _submit(self, first_name: str, last_name: str, postal_code: str) -> None:
         self.type(self.FIRST_NAME_INPUT, first_name)
         self.type(self.LAST_NAME_INPUT, last_name)
