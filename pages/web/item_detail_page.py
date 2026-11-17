@@ -33,7 +33,7 @@ class ItemDetailPage(AppPage):
         from pages.web.inventory_page import InventoryPage
 
         self.click(self.BACK_BUTTON)
-        return InventoryPage(self.driver)
+        return InventoryPage(self.driver).arrived()
 
     # ---------- 상태 읽기 ----------
 

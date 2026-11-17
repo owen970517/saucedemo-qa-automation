@@ -21,7 +21,7 @@ class LoginPage(WebPage):
     def login(self, username: str, password: str) -> InventoryPage:
         """로그인에 성공할 것으로 기대하는 경우. 다음 화면(상품 목록)을 반환한다."""
         self._submit(username, password)
-        return InventoryPage(self.driver)
+        return InventoryPage(self.driver).arrived()
 
     def login_expecting_failure(self, username: str, password: str) -> "LoginPage":
         """로그인에 실패할 것으로 기대하는 경우. 화면이 바뀌지 않으므로 자기 자신을 반환한다."""
@@ -33,7 +33,7 @@ class LoginPage(WebPage):
         self.type(self.USERNAME_INPUT, username)
         self.type(self.PASSWORD_INPUT, password)
         self.find(self.PASSWORD_INPUT).send_keys(Keys.ENTER)
-        return InventoryPage(self.driver)
+        return InventoryPage(self.driver).arrived()
 
     def close_error(self) -> None:
         self.click(self.ERROR_CLOSE_BUTTON)

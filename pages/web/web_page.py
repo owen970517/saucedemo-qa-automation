@@ -3,6 +3,7 @@
 BasePage에 URL·페이지 제목처럼 웹에만 있는 기능을 더한다.
 모바일 앱 화면에는 URL이 없으므로 BasePage가 아니라 여기에 둔다.
 """
+from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.support import expected_conditions as EC
 
 from config.settings import settings
@@ -20,6 +21,27 @@ class WebPage(BasePage):
         self.logger.info("open: %s", url)
         self.driver.get(url)
         return self
+
+    def arrived(self):
+        """브라우저가 이 화면의 URL에 도착할 때까지 기다린 뒤 자기 자신을 반환한다.
+
+        화면 이동 메서드는 모두 `return 다음화면(self.driver).arrived()`로 끝난다.
+        이동이 끝나기 전에 다음 동작을 하면, 이전 화면에 남아 있는 같은 locator의 요소를
+        잘못 누를 수 있기 때문이다 (예: 상품 목록과 장바구니에 모두 있는 Remove 버튼).
+
+        도착하지 못해도 예외를 던지지 않는다. 성공·실패 판정은 테스트의 assert가 한다.
+        """
+        try:
+            self.wait.until(lambda _: self.is_current_page())
+        except TimeoutException:
+            self.logger.warning("화면 이동 대기 시간 초과: 현재 URL=%s", self.current_url)
+        return self
+
+    def is_current_page(self) -> bool:
+        """지금 URL이 이 화면의 URL이면 True (기다리지 않는다)."""
+        if self.PATH:
+            return self.PATH in self.current_url
+        return self.current_url.rstrip("/") == settings.base_url
 
     def go_back(self) -> None:
         """브라우저 뒤로가기."""

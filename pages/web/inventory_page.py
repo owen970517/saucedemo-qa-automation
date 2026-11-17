@@ -52,12 +52,12 @@ class InventoryPage(AppPage):
     def open_item_by_name(self, name: str) -> ItemDetailPage:
         """상품 이름을 클릭해 상세 화면으로 이동한다."""
         self.click((By.XPATH, self.ITEM_NAME_BY_TEXT.format(name=name)))
-        return ItemDetailPage(self.driver)
+        return ItemDetailPage(self.driver).arrived()
 
     def open_item_by_image(self, name: str) -> ItemDetailPage:
         """상품 이미지를 클릭해 상세 화면으로 이동한다."""
         self.click((By.XPATH, self.ITEM_IMAGE_BY_NAME.format(name=name)))
-        return ItemDetailPage(self.driver)
+        return ItemDetailPage(self.driver).arrived()
 
     def add_to_cart(self, name: str) -> None:
         """상품의 "Add to cart" 버튼을 누른다."""

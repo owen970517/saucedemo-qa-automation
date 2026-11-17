@@ -5,7 +5,7 @@
 
 URL처럼 웹에만 있는 개념은 여기에 두지 않는다 (pages/web/web_page.py 참고).
 """
-from selenium.common.exceptions import TimeoutException
+from selenium.common.exceptions import StaleElementReferenceException, TimeoutException
 from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support import expected_conditions as EC
@@ -21,8 +21,15 @@ Locator = tuple[str, str]
 class BasePage:
     def __init__(self, driver: WebDriver):
         self.driver = driver
-        self.wait = WebDriverWait(driver, settings.explicit_wait)
+        self.wait = self._new_wait(settings.explicit_wait)
         self.logger = get_logger(type(self).__name__)
+
+    def _new_wait(self, timeout: float) -> WebDriverWait:
+        # 화면이 다시 그려지는 순간에는 방금 찾은 요소가 사라져 StaleElementReferenceException이 난다.
+        # 이 예외는 "아직 조건이 충족되지 않았다"로 보고, 제한 시간 안에서 조건을 다시 확인한다.
+        return WebDriverWait(
+            self.driver, timeout, ignored_exceptions=[StaleElementReferenceException]
+        )
 
     # ---------- 요소 찾기 ----------
 
@@ -65,7 +72,7 @@ class BasePage:
 
     def is_visible(self, locator: Locator, timeout: float | None = None) -> bool:
         """요소가 timeout 안에 보이면 True, 아니면 False (예외를 던지지 않는다)."""
-        wait = self.wait if timeout is None else WebDriverWait(self.driver, timeout)
+        wait = self.wait if timeout is None else self._new_wait(timeout)
         try:
             wait.until(EC.visibility_of_element_located(locator))
             return True
@@ -74,7 +81,7 @@ class BasePage:
 
     def is_gone(self, locator: Locator, timeout: float | None = None) -> bool:
         """요소가 timeout 안에 사라지면(또는 처음부터 없으면) True."""
-        wait = self.wait if timeout is None else WebDriverWait(self.driver, timeout)
+        wait = self.wait if timeout is None else self._new_wait(timeout)
         try:
             wait.until(EC.invisibility_of_element_located(locator))
             return True

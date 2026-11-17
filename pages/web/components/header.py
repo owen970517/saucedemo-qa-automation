@@ -26,7 +26,7 @@ class Header(BasePage):
         self.click(self.MENU_BUTTON)
         # 메뉴가 옆에서 밀려 나오는 동안은 클릭할 수 없다. click()이 클릭 가능해질 때까지 기다린다.
         self.click(self.LOGOUT_LINK)
-        return LoginPage(self.driver)
+        return LoginPage(self.driver).arrived()
 
     def reset_app_state(self) -> None:
         """메뉴의 "Reset App State"를 누르고 메뉴를 닫는다."""
@@ -41,7 +41,7 @@ class Header(BasePage):
         from pages.web.cart_page import CartPage
 
         self.click(self.CART_LINK)
-        return CartPage(self.driver)
+        return CartPage(self.driver).arrived()
 
     # ---------- 상태 읽기 ----------
 
