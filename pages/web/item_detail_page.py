@@ -3,13 +3,14 @@ from selenium.webdriver.common.by import By
 
 from config.settings import settings
 from pages.web.product import Product
-from pages.web.web_page import WebPage
+from pages.web.web_page import AppPage
 
 
-class ItemDetailPage(WebPage):
+class ItemDetailPage(AppPage):
     PATH = "/inventory-item.html"
 
     BACK_BUTTON = (By.ID, "back-to-products")
+    ADD_TO_CART_BUTTON = (By.ID, "add-to-cart")
     NAME = (By.CSS_SELECTOR, "[data-test='inventory-item-name']")
     DESC = (By.CSS_SELECTOR, "[data-test='inventory-item-desc']")
     PRICE = (By.CSS_SELECTOR, "[data-test='inventory-item-price']")
@@ -23,6 +24,9 @@ class ItemDetailPage(WebPage):
         self.logger.info("open: %s", url)
         self.driver.get(url)
         return self
+
+    def add_to_cart(self) -> None:
+        self.click(self.ADD_TO_CART_BUTTON)
 
     def back_to_products(self):
         # InventoryPage ↔ ItemDetailPage 순환 import를 피하려고 여기서 import한다.

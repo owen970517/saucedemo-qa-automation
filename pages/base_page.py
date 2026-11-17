@@ -34,6 +34,15 @@ class BasePage:
         """조건에 맞는 요소가 모두 보일 때까지 기다렸다가 목록으로 반환한다."""
         return self.wait.until(EC.visibility_of_all_elements_located(locator))
 
+    def find_present(self, locator: Locator) -> list[WebElement]:
+        """기다리지 않고 지금 화면에 있는 요소만 반환한다. 없으면 빈 목록.
+
+        "없는 것이 정상일 수 있는 요소"(빈 장바구니의 상품, 0개일 때 사라지는 배지)에 쓴다.
+        이런 요소를 find()로 찾으면 없을 때마다 대기 시간을 다 쓰고 예외가 난다.
+        호출 전에 화면 자체가 로딩됐는지는 다른 요소로 먼저 확인해야 한다.
+        """
+        return self.driver.find_elements(*locator)
+
     # ---------- 동작 ----------
 
     def click(self, locator: Locator) -> None:

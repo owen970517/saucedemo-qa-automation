@@ -2,13 +2,12 @@
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import Select
 
-from pages.web.components.header import Header
 from pages.web.item_detail_page import ItemDetailPage
 from pages.web.product import Product
-from pages.web.web_page import WebPage
+from pages.web.web_page import AppPage
 
 
-class InventoryPage(WebPage):
+class InventoryPage(AppPage):
     PATH = "/inventory.html"
 
     # 정렬 옵션 (드롭다운 option의 value)
@@ -34,11 +33,14 @@ class InventoryPage(WebPage):
         "//*[@data-test='inventory-item']"
         "[.//*[@data-test='inventory-item-name'][normalize-space()='{name}']]//img"
     )
-
-    def __init__(self, driver):
-        super().__init__(driver)
-        # 메뉴·장바구니 아이콘은 로그인 후 모든 화면에 공통이라 별도 컴포넌트로 분리했다.
-        self.header = Header(driver)
+    # 담기 전에는 data-test가 "add-to-cart-...", 담은 뒤에는 "remove-..."인 버튼 하나가 있다.
+    ITEM_BUTTON_BY_NAME = (
+        "//*[@data-test='inventory-item']"
+        "[.//*[@data-test='inventory-item-name'][normalize-space()='{name}']]"
+        "//button[starts-with(@data-test, '{action}')]"
+    )
+    ADD_ACTION = "add-to-cart"
+    REMOVE_ACTION = "remove"
 
     # ---------- 동작 ----------
 
@@ -57,7 +59,30 @@ class InventoryPage(WebPage):
         self.click((By.XPATH, self.ITEM_IMAGE_BY_NAME.format(name=name)))
         return ItemDetailPage(self.driver)
 
+    def add_to_cart(self, name: str) -> None:
+        """상품의 "Add to cart" 버튼을 누른다."""
+        self.click(self._item_button(name, self.ADD_ACTION))
+
+    def remove_from_cart(self, name: str) -> None:
+        """상품의 "Remove" 버튼을 누른다."""
+        self.click(self._item_button(name, self.REMOVE_ACTION))
+
+    def add_all_to_cart(self) -> list[str]:
+        """목록의 모든 상품을 담고, 담으려고 한 상품 이름을 반환한다."""
+        names = [p.name for p in self.products()]
+        for name in names:
+            self.add_to_cart(name)
+        return names
+
+    def _item_button(self, name: str, action: str):
+        return (By.XPATH, self.ITEM_BUTTON_BY_NAME.format(name=name, action=action))
+
     # ---------- 상태 읽기 ----------
+
+    def is_in_cart(self, name: str) -> bool:
+        """상품의 버튼이 "Remove" 상태(= 담긴 상태)이면 True."""
+        self.find(self.ITEM)  # 목록 로딩 확인
+        return bool(self.find_present(self._item_button(name, self.REMOVE_ACTION)))
 
     def is_loaded(self) -> bool:
         """화면 제목이 보이고 URL이 상품 목록 경로이면 True."""

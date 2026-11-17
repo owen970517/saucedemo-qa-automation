@@ -7,6 +7,7 @@ from selenium.webdriver.support import expected_conditions as EC
 
 from config.settings import settings
 from pages.base_page import BasePage
+from pages.web.components.header import Header
 
 
 class WebPage(BasePage):
@@ -25,6 +26,11 @@ class WebPage(BasePage):
         self.logger.info("go back")
         self.driver.back()
 
+    def refresh(self) -> None:
+        """브라우저 새로고침."""
+        self.logger.info("refresh")
+        self.driver.refresh()
+
     @property
     def current_url(self) -> str:
         return self.driver.current_url
@@ -36,3 +42,11 @@ class WebPage(BasePage):
     def wait_for_url_contains(self, fragment: str) -> bool:
         """URL에 fragment가 포함될 때까지 기다린다. 시간 초과면 TimeoutException."""
         return self.wait.until(EC.url_contains(fragment))
+
+
+class AppPage(WebPage):
+    """로그인 후 화면의 공통 부모. 모든 화면 상단에 있는 헤더를 `self.header`로 가진다."""
+
+    def __init__(self, driver):
+        super().__init__(driver)
+        self.header = Header(driver)
