@@ -54,7 +54,8 @@ pip install -r requirements.txt
 | 창 없이 4개 병렬 실행 (약 4분) | `pytest --headless -n 4` |
 | 핵심 흐름만 | `pytest -m smoke --headless` |
 | 기능 하나만 | `pytest tests/web/test_cart.py --headless` |
-| TC 하나만 | `pytest -k TC-LOGIN-001` |
+| 테스트 함수 하나만 | `pytest -k test_login_with_valid_user` |
+| parametrize된 TC 하나만 | `pytest -k TC-CHK-007` |
 | 브라우저 없이 도는 단위 테스트 | `pytest -m unit` |
 | Firefox로 실행 | `pytest --browser firefox --headless` |
 
