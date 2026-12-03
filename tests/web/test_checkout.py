@@ -5,7 +5,7 @@ import pytest
 
 from pages.web.checkout_overview_page import CheckoutOverviewPage
 from pages.web.product import parse_price
-from tests.helpers import known_bug
+from tests.helpers import known_bug, tc_case
 from utils.data_loader import load_json
 
 pytestmark = [pytest.mark.web, pytest.mark.regression]
@@ -20,17 +20,9 @@ TWO_ITEMS = ALL_ITEMS[:2]
 ONE_ITEM = ALL_ITEMS[:1]
 
 
-def _case(tc_id, *values, bug=None):
-    """parametrize 케이스 하나 = TC 하나. bug를 주면 알려진 결함(xfail)으로 표시한다."""
-    marks = [pytest.mark.tc(tc_id)]
-    if bug:
-        marks.append(known_bug(bug))
-    return pytest.param(*values, id=tc_id, marks=marks)
-
-
 def _missing_field_cases():
     return [
-        _case(c["tc_id"], c["first_name"], c["last_name"], c["postal_code"], c["expected_error"])
+        tc_case(c["tc_id"], c["first_name"], c["last_name"], c["postal_code"], c["expected_error"])
         for c in CHECKOUT["missing_field_cases"]
     ]
 
@@ -57,9 +49,9 @@ def _expected_tax(subtotal: Decimal) -> Decimal:
 @pytest.mark.parametrize(
     "user_key",
     [
-        _case("TC-CHK-001", "standard"),
-        _case("TC-CHK-015", "problem", bug="BUG-013-problem-user-last-name-input.md"),
-        _case("TC-CHK-016", "error", bug="BUG-014-error-user-finish-not-working.md"),
+        tc_case("TC-CHK-001", "standard"),
+        tc_case("TC-CHK-015", "problem", bug="BUG-013-problem-user-last-name-input.md"),
+        tc_case("TC-CHK-016", "error", bug="BUG-014-error-user-finish-not-working.md"),
     ],
 )
 def test_checkout_completes_order(login_as, user_key):
@@ -96,8 +88,8 @@ def test_checkout_overview_lists_cart_items(inventory_page):
 @pytest.mark.parametrize(
     "item_names",
     [
-        _case("TC-CHK-003", ONE_ITEM),
-        _case("TC-CHK-004", ALL_ITEMS),
+        tc_case("TC-CHK-003", ONE_ITEM),
+        tc_case("TC-CHK-004", ALL_ITEMS),
     ],
 )
 def test_checkout_overview_totals_are_calculated_correctly(inventory_page, item_names):

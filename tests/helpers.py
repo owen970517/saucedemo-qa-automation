@@ -17,3 +17,14 @@ def known_bug(report_file: str, raises=AssertionError):
         raises=raises,
         strict=True,
     )
+
+
+def tc_case(tc_id: str, *values, bug: str | None = None, raises=AssertionError):
+    """parametrize 케이스 하나 = TC 하나. bug를 주면 알려진 결함(xfail)으로 표시한다.
+
+    사용: tc_case("TC-CART-013", "problem", bug="BUG-008-some-items-cannot-be-added.md")
+    """
+    marks = [pytest.mark.tc(tc_id)]
+    if bug:
+        marks.append(known_bug(bug, raises=raises))
+    return pytest.param(*values, id=tc_id, marks=marks)

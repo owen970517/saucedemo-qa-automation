@@ -2,7 +2,7 @@
 import pytest
 
 from config.settings import settings
-from tests.helpers import known_bug
+from tests.helpers import known_bug, tc_case
 from utils.data_loader import load_json
 
 pytestmark = [pytest.mark.web, pytest.mark.regression]
@@ -10,14 +10,6 @@ pytestmark = [pytest.mark.web, pytest.mark.regression]
 CATALOG = load_json("products.json")
 ITEM_A = CATALOG[0]["name"]
 ITEM_B = CATALOG[1]["name"]
-
-
-def _case(tc_id, *values, bug=None):
-    """parametrize 케이스 하나 = TC 하나. bug를 주면 알려진 결함(xfail)으로 표시한다."""
-    marks = [pytest.mark.tc(tc_id)]
-    if bug:
-        marks.append(known_bug(bug))
-    return pytest.param(*values, id=tc_id, marks=marks)
 
 
 @pytest.mark.tc("TC-CART-001")
@@ -49,9 +41,9 @@ def test_add_item_shows_badge_and_remove_button(inventory_page):
 @pytest.mark.parametrize(
     "user_key",
     [
-        _case("TC-CART-003", "standard"),
-        _case("TC-CART-013", "problem", bug="BUG-008-some-items-cannot-be-added.md"),
-        _case("TC-CART-015", "error", bug="BUG-008-some-items-cannot-be-added.md"),
+        tc_case("TC-CART-003", "standard"),
+        tc_case("TC-CART-013", "problem", bug="BUG-008-some-items-cannot-be-added.md"),
+        tc_case("TC-CART-015", "error", bug="BUG-008-some-items-cannot-be-added.md"),
     ],
 )
 def test_add_all_items_fills_cart(login_as, user_key):
@@ -71,9 +63,9 @@ def test_add_all_items_fills_cart(login_as, user_key):
 @pytest.mark.parametrize(
     "user_key",
     [
-        _case("TC-CART-004", "standard"),
-        _case("TC-CART-014", "problem", bug="BUG-009-item-cannot-be-removed.md"),
-        _case("TC-CART-016", "error", bug="BUG-009-item-cannot-be-removed.md"),
+        tc_case("TC-CART-004", "standard"),
+        tc_case("TC-CART-014", "problem", bug="BUG-009-item-cannot-be-removed.md"),
+        tc_case("TC-CART-016", "error", bug="BUG-009-item-cannot-be-removed.md"),
     ],
 )
 def test_remove_item_on_inventory_empties_cart(login_as, user_key):

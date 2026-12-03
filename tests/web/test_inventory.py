@@ -5,7 +5,7 @@ from selenium.common.exceptions import UnexpectedAlertPresentException
 from pages.web.inventory_page import InventoryPage
 from pages.web.item_detail_page import ItemDetailPage
 from pages.web.product import parse_price
-from tests.helpers import known_bug
+from tests.helpers import tc_case
 from utils.data_loader import load_json
 
 pytestmark = [pytest.mark.web, pytest.mark.regression]
@@ -19,14 +19,6 @@ SORT_RULES = {
     InventoryPage.SORT_PRICE_ASC: (lambda p: parse_price(p.price), False),
     InventoryPage.SORT_PRICE_DESC: (lambda p: parse_price(p.price), True),
 }
-
-
-def _case(tc_id, *values, bug=None, raises=AssertionError):
-    """parametrize 케이스 하나 = TC 하나. bug를 주면 알려진 결함(xfail)으로 표시한다."""
-    marks = [pytest.mark.tc(tc_id)]
-    if bug:
-        marks.append(known_bug(bug, raises=raises))
-    return pytest.param(*values, id=tc_id, marks=marks)
 
 
 @pytest.mark.smoke
@@ -57,15 +49,15 @@ def test_inventory_default_sort_is_name_ascending(inventory_page):
 @pytest.mark.parametrize(
     "user_key, option",
     [
-        _case("TC-INV-003", "standard", InventoryPage.SORT_NAME_DESC),
-        _case("TC-INV-004", "standard", InventoryPage.SORT_PRICE_ASC),
-        _case("TC-INV-005", "standard", InventoryPage.SORT_PRICE_DESC),
-        _case("TC-INV-012", "problem", InventoryPage.SORT_NAME_DESC,
-              bug="BUG-001-problem-user-sort-not-applied.md"),
-        _case("TC-INV-015", "error", InventoryPage.SORT_NAME_DESC,
-              bug="BUG-004-error-user-sort-alert.md",
-              # 이 결함은 검증 실패가 아니라 오류 알림창으로 나타난다.
-              raises=UnexpectedAlertPresentException),
+        tc_case("TC-INV-003", "standard", InventoryPage.SORT_NAME_DESC),
+        tc_case("TC-INV-004", "standard", InventoryPage.SORT_PRICE_ASC),
+        tc_case("TC-INV-005", "standard", InventoryPage.SORT_PRICE_DESC),
+        tc_case("TC-INV-012", "problem", InventoryPage.SORT_NAME_DESC,
+                bug="BUG-001-problem-user-sort-not-applied.md"),
+        tc_case("TC-INV-015", "error", InventoryPage.SORT_NAME_DESC,
+                bug="BUG-004-error-user-sort-alert.md",
+                # 이 결함은 검증 실패가 아니라 오류 알림창으로 나타난다.
+                raises=UnexpectedAlertPresentException),
     ],
 )
 def test_inventory_sort_orders_products(login_as, user_key, option):
@@ -101,9 +93,9 @@ def test_inventory_sort_back_to_name_ascending(inventory_page):
 @pytest.mark.parametrize(
     "user_key",
     [
-        _case("TC-INV-007", "standard"),
-        _case("TC-INV-014", "problem", bug="BUG-003-problem-user-wrong-detail.md"),
-        _case("TC-INV-016", "visual", bug="BUG-005-visual-user-price-mismatch.md"),
+        tc_case("TC-INV-007", "standard"),
+        tc_case("TC-INV-014", "problem", bug="BUG-003-problem-user-wrong-detail.md"),
+        tc_case("TC-INV-016", "visual", bug="BUG-005-visual-user-price-mismatch.md"),
     ],
 )
 def test_item_detail_matches_inventory_item(login_as, user_key):
@@ -164,8 +156,8 @@ def test_item_detail_with_unknown_id_shows_not_found(inventory_page, driver):
 @pytest.mark.parametrize(
     "user_key",
     [
-        _case("TC-INV-011", "standard"),
-        _case("TC-INV-013", "problem", bug="BUG-002-problem-user-same-image.md"),
+        tc_case("TC-INV-011", "standard"),
+        tc_case("TC-INV-013", "problem", bug="BUG-002-problem-user-same-image.md"),
     ],
 )
 def test_inventory_items_have_distinct_images(login_as, user_key):
