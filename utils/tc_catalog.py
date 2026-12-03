@@ -16,8 +16,11 @@ FEATURES = {
     "CART": "장바구니",
     "CHK": "결제",
 }
+PRIORITIES = ("P1", "P2", "P3")
 
 # TC 표의 열: ID | 제목 | 절차 | 기대결과 | 우선순위 | 설계 기법 | 구분
+# 이 머리글로 시작하는 표의 행만 TC로 읽는다. 다른 표(결함 목록, 설계 표)에도 TC ID가 나오기 때문이다.
+TC_TABLE_HEADER = "| ID | 제목 |"
 COLUMN_COUNT = 7
 
 
@@ -36,20 +39,39 @@ class TcInfo:
         return FEATURES[self.id.split("-")[1]]
 
 
-@lru_cache(maxsize=1)
-def load_tc_catalog() -> dict[str, TcInfo]:
-    """모든 TC 문서를 읽어 {TC ID: TcInfo}로 반환한다."""
+@lru_cache(maxsize=None)
+def load_tc_catalog(docs_dir: Path = TC_DOCS_DIR) -> dict[str, TcInfo]:
+    """모든 TC 문서를 읽어 {TC ID: TcInfo}로 반환한다.
+
+    TC 표의 행이 잘못 적혀 있으면 문서 이름·줄 번호와 함께 ValueError를 던진다.
+    그냥 넘어가면 테스트가 "문서에 없는 ID"나 KeyError로 실패해 원인을 찾기 어렵다.
+    """
     catalog: dict[str, TcInfo] = {}
-    for doc in sorted(TC_DOCS_DIR.glob("*.md")):
-        for line in doc.read_text(encoding="utf-8").splitlines():
-            if not line.startswith("| TC-"):
+    for doc in sorted(docs_dir.glob("*.md")):
+        in_tc_table = False
+        for line_no, line in enumerate(doc.read_text(encoding="utf-8").splitlines(), start=1):
+            if line.startswith(TC_TABLE_HEADER):
+                in_tc_table = True
                 continue
+            if not line.startswith("|"):
+                in_tc_table = False
+            if not (in_tc_table and line.startswith("| TC-")):
+                continue
+
+            where = f"{doc.name}:{line_no}"
             cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-            # 같은 문서의 "발견한 결함" 표도 TC ID로 시작하지만 열 개수가 달라 걸러진다.
             if len(cells) != COLUMN_COUNT:
-                continue
+                raise ValueError(
+                    f"{where}: TC 표의 열은 {COLUMN_COUNT}개여야 하는데 {len(cells)}개입니다. "
+                    "칸 안에 '|'를 썼는지 확인하세요."
+                )
             info = TcInfo(*cells)
+            parts = info.id.split("-")
+            if len(parts) != 3 or parts[1] not in FEATURES:
+                raise ValueError(f"{where}: 알 수 없는 TC ID '{info.id}' (가능한 기능: {', '.join(FEATURES)})")
+            if info.priority not in PRIORITIES:
+                raise ValueError(f"{where}: 알 수 없는 우선순위 '{info.priority}' (가능: {', '.join(PRIORITIES)})")
             if info.id in catalog:
-                raise ValueError(f"TC ID가 중복됩니다: {info.id} ({doc.name})")
+                raise ValueError(f"{where}: TC ID가 중복됩니다: {info.id}")
             catalog[info.id] = info
     return catalog

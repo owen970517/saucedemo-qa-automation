@@ -68,7 +68,10 @@ def _tc_metadata(request):
 
     제목·절차·기대결과·우선순위를 TC 문서에서 읽어 오므로, 문서가 단일 기준이 된다.
     TC ID가 없거나 문서에 없는 ID면 테스트를 실패시켜 문서와 코드가 어긋나는 것을 막는다.
+    자동화 코드 자체의 단위 테스트(unit marker)는 TC 문서 대상이 아니므로 제외한다.
     """
+    if request.node.get_closest_marker("unit"):
+        return
     marker = request.node.get_closest_marker("tc")
     if marker is None:
         pytest.fail("tc marker가 없습니다. 모든 테스트는 TC 문서의 ID와 연결되어야 합니다.")
